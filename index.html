@@ -188,7 +188,7 @@
             <label for="pitchSlider" class="text-slate-300 font-medium">Pitch (Tinggi Suara)</label>
             <span id="pitchVal" class="font-mono text-pink-200 font-semibold">+6.5 st</span>
           </div>
-          <input id="pitchSlider" type="range" min="-12" max="12" step="0.5" value="6.5" class="w-full" />
+          <input id="pitchSlider" type="range" min="-12" max="14" step="0.5" value="9.5" class="w-full" />
         </div>
 
         <div class="space-y-1.5">
@@ -196,7 +196,7 @@
             <label for="speedSlider" class="text-slate-300 font-medium">Kecepatan / Tempo</label>
             <span id="speedVal" class="font-mono text-sky-200 font-semibold">1.08×</span>
           </div>
-          <input id="speedSlider" type="range" min="0.7" max="1.45" step="0.02" value="1.08" class="w-full" />
+          <input id="speedSlider" type="range" min="0.55" max="1.45" step="0.02" value="0.74" class="w-full" />
         </div>
 
         <div class="space-y-1.5">
@@ -210,9 +210,17 @@
         <div class="space-y-1.5">
           <div class="flex justify-between text-xs">
             <label for="reverbSlider" class="text-slate-300 font-medium">Echo / Ruang Halus</label>
-            <span id="reverbVal" class="font-mono text-violet-200 font-semibold">14%</span>
+            <span id="reverbVal" class="font-mono text-violet-200 font-semibold">12%</span>
           </div>
-          <input id="reverbSlider" type="range" min="0" max="60" step="2" value="14" class="w-full" />
+          <input id="reverbSlider" type="range" min="0" max="60" step="2" value="12" class="w-full" />
+        </div>
+
+        <div class="space-y-1.5 sm:col-span-2">
+          <div class="flex justify-between text-xs">
+            <label for="chestCutSlider" class="text-slate-300 font-medium">Potong Bass Dada (Anti-Suara Cowok)</label>
+            <span id="chestCutVal" class="font-mono text-rose-200 font-semibold">80%</span>
+          </div>
+          <input id="chestCutSlider" type="range" min="0" max="100" step="5" value="80" class="w-full" />
         </div>
       </div>
 
@@ -307,21 +315,22 @@
 
   <script>
     const PRESETS = [
-      { id: 'chibi_nya', name: 'Chibi Nya~', emoji: '✨', pitch: 6.5, speed: 1.08, bright: 4.0, reverb: 14 },
-      { id: 'kucing_imut', name: 'Kucing Imut', emoji: '🐾', pitch: 5.0, speed: 1.04, bright: 3.0, reverb: 10 },
-      { id: 'alay_gemes', name: 'Alay Gemesin', emoji: '🎀', pitch: 4.0, speed: 1.06, bright: 3.5, reverb: 16 },
-      { id: 'soft_girl', name: 'Soft Girl', emoji: '🌸', pitch: 2.5, speed: 1.00, bright: 1.5, reverb: 22 },
-      { id: 'berat', name: 'Suara Berat', emoji: '🎙️', pitch: -5.0, speed: 0.96, bright: -2.0, reverb: 8 },
-      { id: 'normal', name: 'Normal', emoji: '🎧', pitch: 0.0, speed: 1.00, bright: 0.0, reverb: 0 }
+      { id: 'cewek_imut', name: 'Cewek Imut', emoji: '💖', pitch: 9.5, speed: 0.74, bright: 4.5, reverb: 12, chestCut: 80 },
+      { id: 'chibi_nya', name: 'Chibi Nya~', emoji: '✨', pitch: 11.0, speed: 0.76, bright: 5.0, reverb: 10, chestCut: 90 },
+      { id: 'alay_gemes', name: 'Alay Gemesin', emoji: '🎀', pitch: 10.0, speed: 0.78, bright: 4.0, reverb: 14, chestCut: 85 },
+      { id: 'soft_girl', name: 'Cewek Soft', emoji: '🌸', pitch: 8.5, speed: 0.70, bright: 2.5, reverb: 20, chestCut: 70 },
+      { id: 'berat', name: 'Suara Berat', emoji: '🎙️', pitch: -5.0, speed: 1.15, bright: -2.0, reverb: 8, chestCut: 0 },
+      { id: 'normal', name: 'Normal', emoji: '🎧', pitch: 0.0, speed: 1.00, bright: 0.0, reverb: 0, chestCut: 0 }
     ];
 
     const state = {
       mode: 'record',
-      presetId: 'chibi_nya',
-      pitch: 6.5,
-      speed: 1.08,
-      bright: 4.0,
-      reverb: 14,
+      presetId: 'cewek_imut',
+      pitch: 9.5,
+      speed: 0.74,
+      bright: 4.5,
+      reverb: 12,
+      chestCut: 80,
       naturalLaugh: true,
       sourceBuffer: null,
       sourceName: 'rekaman_ness',
@@ -424,6 +433,7 @@
           state.speed = p.speed;
           state.bright = p.bright;
           state.reverb = p.reverb;
+          state.chestCut = p.chestCut;
           syncSliders();
           renderPresets();
           bounceAvatar();
@@ -441,6 +451,8 @@
       $('speedVal').textContent = `${state.speed.toFixed(2)}×`;
       $('brightVal').textContent = `${state.bright > 0 ? '+' : ''}${state.bright.toFixed(1)} dB`;
       $('reverbVal').textContent = `${Math.round(state.reverb)}%`;
+      $('chestCutSlider').value = state.chestCut;
+      $('chestCutVal').textContent = `${Math.round(state.chestCut)}%`;
       const active = PRESETS.find(x => x.id === state.presetId);
       $('activePresetBadge').textContent = active ? active.name : 'Custom';
     }
@@ -884,7 +896,32 @@
 
         let node = srcNode;
 
-        if (state.naturalLaugh) {
+        // Female vocal chain: cut male chest resonance + boost silky female formants
+        const cutAmt = state.chestCut / 100;
+        if (cutAmt > 0 && state.pitch > 0) {
+          const hp = offCtx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 130 + cutAmt * 200; // up to 330Hz to strip male chest boom
+          hp.Q.value = 0.8;
+          node.connect(hp);
+          node = hp;
+
+          const lowCut = offCtx.createBiquadFilter();
+          lowCut.type = 'lowshelf';
+          lowCut.frequency.value = 420;
+          lowCut.gain.value = -9.5 * cutAmt; // thin out deep lower-mid timbre
+          node.connect(lowCut);
+          node = lowCut;
+
+          // Female vocal formant presence peak
+          const formant = offCtx.createBiquadFilter();
+          formant.type = 'peaking';
+          formant.frequency.value = 2650;
+          formant.Q.value = 1.3;
+          formant.gain.value = 5.0 * cutAmt;
+          node.connect(formant);
+          node = formant;
+        } else if (state.naturalLaugh) {
           const hp = offCtx.createBiquadFilter();
           hp.type = 'highpass';
           hp.frequency.value = state.pitch >= 0 ? 150 : 75;
@@ -892,9 +929,10 @@
           node = hp;
         }
 
+        // Airy silky treble brightness
         const treble = offCtx.createBiquadFilter();
         treble.type = 'highshelf';
-        treble.frequency.value = 3000;
+        treble.frequency.value = 4800;
         treble.gain.value = state.bright;
         node.connect(treble);
         node = treble;
@@ -1081,7 +1119,7 @@
       updateSourceUI();
     });
 
-    ['pitch', 'speed', 'bright', 'reverb'].forEach(key => {
+    ['pitch', 'speed', 'bright', 'reverb', 'chestCut'].forEach(key => {
       $(key + 'Slider').addEventListener('input', e => {
         state[key] = parseFloat(e.target.value);
         state.presetId = 'custom';
